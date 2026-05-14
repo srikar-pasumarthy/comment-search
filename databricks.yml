@@ -1,0 +1,35 @@
+bundle:
+  name: comment-search
+
+resources:
+  jobs:
+    audit_missing_descriptions:
+      name: "comment-search Audit Missing Descriptions"
+      description: "Lists tables (and views) across every accessible catalog whose comment is null or empty."
+      tasks:
+        - task_key: audit
+          notebook_task:
+            notebook_path: ../src/audit_missing_descriptions.py
+            base_parameters:
+              catalogs: "{{job.parameters.catalogs}}"
+              skip_catalogs: "{{job.parameters.skip_catalogs}}"
+          timeout_seconds: 1800
+          max_retries: 1
+      parameters:
+        - name: catalogs
+          default: ""
+        - name: skip_catalogs
+          default: "system,samples,__databricks_internal,hive_metastore,spark_catalog"
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      email_notifications:
+        on_success:
+          - "${workspace.current_user.userName}"
+        on_failure:
+          - "${workspace.current_user.userName}"
+
+targets:
+  dev:
+    mode: development
+    default: true
